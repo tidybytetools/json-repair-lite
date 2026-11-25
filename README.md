@@ -45,6 +45,9 @@ Also searched as: ES: reparar JSON, JSON roto / PT: reparar JSON / DE: JSON repa
 ## Links
 
 - **[Apify (no-install cloud version)](https://apify.com/tidybytetools/json-repair)** — pay $0.001 per document; already-valid JSON is reported honestly
+- **[Website](https://tidybytetools.github.io/tools/json-repair-lite/)** — product page with options
+- **[Free agent skill](https://github.com/tidybytetools/json-repair-skill)** — the same repair as a `SKILL.md` for Claude Code, Cursor and Codex
+- **[Fix Broken JSON in your browser](https://huggingface.co/spaces/runescapeprivateservers/fix-broken-json)** — paste broken JSON, get valid JSON, nothing to install
 
 <!-- mcp-name: io.github.tidybytetools/json-repair-lite -->
 
