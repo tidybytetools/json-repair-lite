@@ -52,6 +52,7 @@ Also searched as: ES: reparar JSON, JSON roto / PT: reparar JSON / DE: JSON repa
 - **[Fix Broken JSON in your browser](https://huggingface.co/spaces/runescapeprivateservers/fix-broken-json)** — paste broken JSON, get valid JSON, nothing to install
 
 <!-- mcp-name: io.github.tidybytetools/json-repair-lite -->
+<!-- mcp-name: com.tidybytetools/json-repair-lite -->
 
 ## Install
 

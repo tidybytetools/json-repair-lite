@@ -7,11 +7,11 @@
     "url": "https://github.com/tidybytetools/json-repair-lite",
     "source": "github"
   },
-  "websiteUrl": "https://tidybytetools.github.io/tools/json-repair-lite/",
-  "version": "1.0.2",
+  "websiteUrl": "https://tidybytetools.com/tools/json-repair-lite/",
+  "version": "1.0.3",
   "icons": [
     {
-      "src": "https://tidybytetools.github.io/assets/img/mark-512.png",
+      "src": "https://tidybytetools.com/assets/img/mark-512.png",
       "mimeType": "image/png",
       "sizes": [
         "512x512"
@@ -23,7 +23,7 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "json-repair-lite",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
@@ -53,7 +53,7 @@
           "url": "https://api.market/store/tidy-byte-tools/tidy-byte-tools-api"
         }
       ],
-      "catalog": "https://tidybytetools.github.io/tools.json"
+      "catalog": "https://tidybytetools.com/tools.json"
     }
   }
 }
