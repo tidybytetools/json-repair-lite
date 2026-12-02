@@ -16,6 +16,8 @@
 
 Free tool that repairs broken or incomplete JSON, including output from language models. Runs offline. No API key.
 
+Need it in the cloud with no install? The pay-per-use version is on [Apify](https://apify.com/tidybytetools/json-repair?ref=readme).
+
 ## Example
 
 Input (this is not valid JSON: unquoted keys, single quotes, and a trailing comma):
@@ -44,7 +46,7 @@ Also searched as: ES: reparar JSON, JSON roto / PT: reparar JSON / DE: JSON repa
 
 ## Links
 
-- **[Apify (no-install cloud version)](https://apify.com/tidybytetools/json-repair)** — pay $0.001 per document; already-valid JSON is reported honestly
+- **[Apify (no-install cloud version)](https://apify.com/tidybytetools/json-repair?ref=readme)** — pay $0.001 per document; already-valid JSON is reported honestly
 - **[Website](https://tidybytetools.github.io/tools/json-repair-lite/)** — product page with options
 - **[Free agent skill](https://github.com/tidybytetools/json-repair-skill)** — the same repair as a `SKILL.md` for Claude Code, Cursor and Codex
 - **[Fix Broken JSON in your browser](https://huggingface.co/spaces/runescapeprivateservers/fix-broken-json)** — paste broken JSON, get valid JSON, nothing to install
@@ -96,7 +98,7 @@ When you run it in a terminal it prints one short line about the Apify version t
 
 ## Lite vs Apify
 
-| | lite (free, this repo) | [Apify cloud version](https://apify.com/tidybytetools/json-repair) |
+| | lite (free, this repo) | [Apify cloud version](https://apify.com/tidybytetools/json-repair?ref=readme) |
 |---|---|---|
 | Repair broken or incomplete JSON | yes, on your computer | yes, in the cloud |
 | JSON Lines | yes | yes |
