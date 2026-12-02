@@ -13,6 +13,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/tidybytetools/json-repair-lite/blob/main/LICENSE)
 [![Version](https://img.shields.io/github/v/release/tidybytetools/json-repair-lite?label=version)](https://github.com/tidybytetools/json-repair-lite/releases)
 [![Apify](https://apify.com/actor-badge?actor=tidybytetools/json-repair)](https://apify.com/tidybytetools/json-repair?ref=readme)
+[![PyPI](https://img.shields.io/pypi/v/json-repair-lite)](https://pypi.org/project/json-repair-lite/)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/tidybytetools/json-repair-lite/badge)](https://scorecard.dev/viewer/?uri=github.com/tidybytetools/json-repair-lite)
+[![Glama](https://glama.ai/mcp/servers/tidybytetools/json-repair-lite/badges/score.svg)](https://glama.ai/mcp/servers/tidybytetools/json-repair-lite)
 
 Free tool that repairs broken or incomplete JSON, including output from language models. Runs offline. No API key.
 
