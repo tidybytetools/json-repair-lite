@@ -2,19 +2,28 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.tidybytetools/json-repair-lite",
   "title": "json-repair-lite",
-  "description": "Repair broken or incomplete JSON, including LLM output. Local CLI and MCP server. No API key.",
+  "description": "Free: fix broken or cut-off JSON, like AI output. Runs on your computer. Hosted version on Apify.",
   "repository": {
     "url": "https://github.com/tidybytetools/json-repair-lite",
     "source": "github"
   },
-  "websiteUrl": "https://github.com/tidybytetools/json-repair-lite",
-  "version": "1.0.1",
+  "websiteUrl": "https://tidybytetools.github.io/tools/json-repair-lite/",
+  "version": "1.0.2",
+  "icons": [
+    {
+      "src": "https://tidybytetools.github.io/assets/img/mark-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
   "packages": [
     {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "json-repair-lite",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
@@ -27,5 +36,24 @@
         }
       ]
     }
-  ]
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "publisher": "Tidy Byte Tools",
+      "pricing": "free",
+      "paidVersions": [
+        {
+          "platform": "Apify",
+          "name": "JSON Repair (pay per use)",
+          "url": "https://apify.com/tidybytetools/json-repair?ref=mcp-registry"
+        },
+        {
+          "platform": "API.market",
+          "name": "Tidy Byte Tools API (json-repair endpoint)",
+          "url": "https://api.market/store/tidy-byte-tools/tidy-byte-tools-api"
+        }
+      ],
+      "catalog": "https://tidybytetools.github.io/tools.json"
+    }
+  }
 }
