@@ -9,6 +9,9 @@
 
 # json-repair-lite
 
+**Install in Claude Code:** `claude mcp add json-repair-lite -- uvx json-repair-lite mcp`  
+**Use it when you ask:** "Fix this broken JSON."
+
 [![Tests](https://github.com/tidybytetools/json-repair-lite/actions/workflows/tests.yml/badge.svg)](https://github.com/tidybytetools/json-repair-lite/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/tidybytetools/json-repair-lite/blob/main/LICENSE)
 [![Version](https://img.shields.io/github/v/release/tidybytetools/json-repair-lite?label=version)](https://github.com/tidybytetools/json-repair-lite/releases)
