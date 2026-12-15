@@ -14,7 +14,7 @@
 
 **One-line install:** `pipx install json-repair-lite` (or `pip install json-repair-lite`). Hosted runs are pay per use on Apify. Apify's free plan includes monthly credit, enough to try it.
 
-**Install in Claude Code:** `claude mcp add json-repair-lite -- uvx json-repair-lite mcp`  
+**Install in Claude Code:** `claude mcp add json-repair-lite -- uvx --from "json-repair-lite[mcp]" json-repair-lite-mcp`  
 **Use it when you ask:** "Fix this broken JSON."
 
 [![Tests](https://github.com/tidybytetools/json-repair-lite/actions/workflows/tests.yml/badge.svg)](https://github.com/tidybytetools/json-repair-lite/actions/workflows/tests.yml)
@@ -79,7 +79,13 @@ Or use pipx, which keeps it in its own space:
 pipx install json-repair-lite
 ```
 
-This also installs the [json-repair](https://pypi.org/project/json-repair/) library, which does the repair work, and the `mcp` package for the MCP server.
+The basic install is small (about 1 MB). It only adds the [json-repair](https://pypi.org/project/json-repair/) library, which does the repair work.
+
+Want the MCP server for your AI app too? Add the `mcp` extra. It pulls in the bigger `mcp` package, so it is not part of the basic install:
+
+```
+pip install "json-repair-lite[mcp]"
+```
 
 ## Use it
 
@@ -87,17 +93,26 @@ This also installs the [json-repair](https://pypi.org/project/json-repair/) libr
 printf "{name: 'Ada', ok: true,}" | json-repair-lite
 json-repair-lite broken.json
 json-repair-lite data.jsonl --json-lines
-json-repair-lite broken.json --json     # {"ok": true, "count": 1, "failed": 0, "documents": [...]}
+json-repair-lite broken.json --json     # {"ok": true, "count": 1, "failed": 0, "format": "json", "warnings": [], "documents": [...]}
 ```
 
-Without `--json-lines`, the whole text is tried as one JSON value first. If that cannot be repaired and there are several lines, each line is then tried on its own. With `--json-lines`, each non-empty line is its own document, and each result is printed as one line of JSON.
+**JSON Lines are found for you.** If the text holds several JSON values (one per line, or stuck together like `{"a":1}{"b":2}`), you get every one of them back. Each value is repaired on its own, and each result is printed as one line of JSON. Before 1.1.0 this kind of input quietly came back as only the last value.
+
+If the values have other text between them, it cannot tell where one ends, so it returns one value and adds a `warning` (in the `--json` output, and on stderr). Nothing is dropped without telling you. `--json-lines` still works if you want every non-empty line treated as its own document.
+
+**Cut-off JSON is flagged.** If the text stops in the middle, the end is closed for you and the result has `"truncated": true`. A key that was cut off right after its name (`{"a": 1, "b"`) or right after the colon (`{"a": 1, "b":`) gets the value `null`. A key cut off in the middle of its name is left out. Before 1.1.0 these came back as an empty string, a missing key, or a stray list.
 
 From Python:
 
 ```python
-from json_repair_lite import repair_one
+from json_repair_lite import repair_one, repair_text
 repair_one("{name: 'Ada',}")["value"]  # {'name': 'Ada'}
+repair_text('{"a": 1}\n{"a": 2}')["count"]  # 2
 ```
+
+`repair_one` raises a `ValueError` if the text holds several separate values, so you never get just one of them by accident. Use `repair_text` for those.
+
+It is also fast. Big files with extra commas before a closing bracket (a very common export bug) are fixed in one quick pass, about 3 times faster than calling the json-repair library alone (7.8 MB/s against 2.4 MB/s on a 2 MB file in our [benchmark](https://github.com/tidybytetools/benchmarks)).
 
 When you run it in a terminal it prints one short line about the Apify version to stderr after the result. It never goes into your JSON output, it only shows when you are looking at a terminal, and `--quiet` turns it off.
 
@@ -105,6 +120,7 @@ When you run it in a terminal it prints one short line about the Apify version t
 
 - **This is a repair step, not a language model.** It can close missing brackets and fix common syntax issues. It cannot invent the data you meant to write.
 - **Some text cannot be repaired.** Those runs exit with an error.
+- **Other kinds of damage go through the json-repair library**, so they run at its speed.
 - **Local files only.** This free tool does not fetch file links from the internet. The Apify version does.
 - **5 MB cap in the MCP file tool.** The command line will read a larger local file, but very large jobs are a better fit for Apify.
 
@@ -121,12 +137,12 @@ When you run it in a terminal it prints one short line about the Apify version t
 
 ## Use it from Claude Desktop or Cursor (MCP)
 
-There is a small free MCP server built in. It gives your AI app two tools. Both only read. They never write or change files, and they never use the internet. It needs [uv](https://docs.astral.sh/uv/).
+There is a small free MCP server. It gives your AI app two tools. Both only read. They never write or change files, and they never use the internet. It needs [uv](https://docs.astral.sh/uv/) and the `mcp` extra. If you start it without the extra, it tells you what to install and stops.
 
 Run it by hand to check it starts (it waits quietly for an app to talk to it):
 
 ```
-uvx json-repair-lite mcp
+uvx --from "json-repair-lite[mcp]" json-repair-lite-mcp
 ```
 
 Claude Desktop (`claude_desktop_config.json`) or Cursor (`~/.cursor/mcp.json`):
@@ -136,34 +152,34 @@ Claude Desktop (`claude_desktop_config.json`) or Cursor (`~/.cursor/mcp.json`):
   "mcpServers": {
     "json-repair-lite": {
       "command": "uvx",
-      "args": ["json-repair-lite", "mcp"]
+      "args": ["--from", "json-repair-lite[mcp]", "json-repair-lite-mcp"]
     }
   }
 }
 ```
 
-`uvx --from json-repair-lite json-repair-lite-mcp` starts the same server.
+`uvx --from "json-repair-lite[mcp]" json-repair-lite mcp` starts the same server.
 
 Tools:
 
 - `repair_json_text(text, json_lines=false)`: for JSON in the chat.
 - `repair_json_file(path, json_lines=false)`: for a local `.json` or `.jsonl` file, up to 5 MB.
 
-For one document, both return `{"wasValid", "repaired", "value", "text"}`. For several documents, they return `{"count", "failed", "documents": [...]}`.
+For one document, both return `{"wasValid", "repaired", "value", "text", "truncated"}`. For several documents, they return `{"count", "failed", "format", "warnings", "documents": [...]}`.
 
 ## For AI agents
 
 - **Use when:** you have JSON that may be missing quotes, have trailing commas, or be cut off, including output from a language model.
 - **Don't use when:** you need to fetch a file from a URL, or the file is bigger than 5 MB in MCP. Use the Apify version for those jobs. Do not use it to invent missing data.
 - **Input:** text on stdin or a file path. Optional `--json-lines`.
-- **MCP:** `uvx json-repair-lite mcp` gives two read-only tools, `repair_json_text` and `repair_json_file`.
-- **Output:** with `--json`, one object: `{"ok": true, "count": 1, "failed": 0, "documents": [...]}`. On error `ok` is false. Exit code 0 ok, 1 error.
+- **MCP:** `uvx --from "json-repair-lite[mcp]" json-repair-lite-mcp` gives two read-only tools, `repair_json_text` and `repair_json_file`.
+- **Output:** with `--json`, one object: `{"ok": true, "count": 1, "failed": 0, "format": "json", "warnings": [], "documents": [...]}`. Several JSON values in the input give several documents, never just one. On error `ok` is false. Exit code 0 ok, 1 error.
 - Hint lines go to stderr only, and only in a terminal, so stdout is always clean JSON. See also [`llms.txt`](https://github.com/tidybytetools/json-repair-lite/blob/main/llms.txt).
 
 ## Tests
 
 ```
-pip install "mcp>=1.10,<2" "json-repair>=0.64.9,<1"
+pip install -e ".[mcp]"
 python3 -m unittest discover tests
 ```
 
@@ -172,7 +188,7 @@ The MCP tests are skipped if `mcp` is not installed.
 ## FAQ
 
 **What input does it take?**
-One JSON value, or several JSON Lines. Text on stdin, or a local file.
+One JSON value, or several JSON values (JSON Lines). Text on stdin, or a local file.
 
 **Do my files leave my computer?**
 No. The tool runs on your computer and never uses the internet.

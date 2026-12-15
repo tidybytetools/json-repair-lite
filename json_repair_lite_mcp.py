@@ -1,7 +1,9 @@
 """Free MCP server for json-repair-lite (stdio).
 
-Run:  uvx --from git+https://github.com/tidybytetools/json-repair-lite json-repair-lite mcp
-  or: uvx --from git+https://github.com/tidybytetools/json-repair-lite json-repair-lite-mcp
+Needs the optional mcp package:  pip install "json-repair-lite[mcp]"
+
+Run:  uvx --from "json-repair-lite[mcp]" json-repair-lite mcp
+  or: uvx --from "json-repair-lite[mcp]" json-repair-lite-mcp
 """
 import os
 from typing import Annotated

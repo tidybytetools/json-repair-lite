@@ -8,7 +8,7 @@
     "source": "github"
   },
   "websiteUrl": "https://tidybytetools.com/tools/json-repair-lite/",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "icons": [
     {
       "src": "https://tidybytetools.com/assets/img/mark-512.png",
@@ -23,7 +23,7 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "json-repair-lite",
-      "version": "1.0.3",
+      "version": "1.1.0",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
@@ -33,6 +33,13 @@
           "type": "positional",
           "value": "mcp",
           "description": "Starts the MCP server instead of the command-line tool."
+        }
+      ],
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--with",
+          "value": "mcp>=1.10,<2"
         }
       ]
     }
@@ -67,7 +74,7 @@
         "llm",
         "utilities"
       ],
-      "install": "claude mcp add json-repair-lite -- uvx json-repair-lite mcp",
+      "install": "claude mcp add json-repair-lite -- uvx --from \"json-repair-lite[mcp]\" json-repair-lite-mcp",
       "use_when": "Fix this broken JSON."
     }
   }
