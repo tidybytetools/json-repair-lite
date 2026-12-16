@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.tidybytetools/json-repair-lite",
+  "name": "com.tidybytetools/json-repair-lite",
   "title": "json-repair-lite",
   "description": "Free broken JSON fixer, local. Use it when you ask: Fix this broken JSON.",
   "repository": {
