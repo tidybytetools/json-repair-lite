@@ -29,6 +29,17 @@ Free tool that repairs broken or incomplete JSON, including output from language
 
 Need it in the cloud with no install? The pay-per-use version is on [Apify](https://apify.com/tidybytetools/json-repair?ref=readme).
 
+## Is this the right tool?
+
+**Use it when** you have broken or cut-off JSON (for example from a language model) and want it fixed with one command, a pipe, or an MCP tool call, and you do not want to write code.
+
+**Skip it when:**
+- You want to call a repair function inside your own Python code. Use the [json_repair](https://github.com/mangiucugna/json_repair) library directly (json-repair-lite uses it for some kinds of damage), or [jsonrepair](https://github.com/josdejong/jsonrepair) for JavaScript.
+- You need the model to return JSON that matches a schema. Ask the model for structured output instead; a repair step cannot know what you meant.
+- The text is not close to JSON at all. It will exit with an error instead of guessing.
+
+**Alternative to:** json_repair (library, Python), jsonrepair (library, JavaScript). This one is a ready command and MCP server around the same job, with JSON Lines support.
+
 ## Example
 
 Input (this is not valid JSON: unquoted keys, single quotes, and a trailing comma):
