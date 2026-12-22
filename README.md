@@ -66,6 +66,16 @@ Plain code, not AI, so the same input always gives the same output. Runs on your
 
 Also searched as: ES: reparar JSON, JSON roto / PT: reparar JSON / DE: JSON reparieren / FR: réparer un JSON cassé / JA: 壊れたJSONを修復
 
+## Benchmark
+
+- json-repair-lite fixes 40/40 broken JSON cases exactly, with types kept. json_repair fixes 37/40. On a 2 MB file it runs at 10.6 MB/s, vs 3.33 MB/s for json_repair.
+
+![Benchmark chart](https://tidybytetools.com/benchmarks/charts/json-accuracy.png)
+
+Where we lose: cold start (0.048 vs 0.017 for demjson3 (non-strict)); peak memory (45 vs 35.2 for demjson3 (non-strict)).
+
+All numbers, charts, losses and how to rerun it: [tidybytetools.com/benchmarks](https://tidybytetools.com/benchmarks/). Benchmark run: 2026-12-21 17:01 UTC.
+
 ## Links
 
 - **[Apify (no-install cloud version)](https://apify.com/tidybytetools/json-repair?ref=readme)** — pay $0.001 per document; already-valid JSON is reported honestly
