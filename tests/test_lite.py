@@ -4,6 +4,28 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import json_repair_lite as jr
 
 class T(unittest.TestCase):
+    def test_duplicate_keys_are_local_to_each_object(self):
+        result = jr.repair_text('[{"a": 0}, {"nested": {"a": 1, "a": 2}}]')
+        self.assertEqual(len(result["warnings"]), 1)
+        self.assertIn('"a"', result["warnings"][0])
+        self.assertEqual(result["documents"][0]["value"][1]["nested"], {"a": 2})
+        self.assertFalse(jr.repair_text(r'[{"a":"\\"a\\": 1"},{"a":2}]')["warnings"])
+        self.assertTrue(jr.repair_one('{"a":1,"a":2,}')["warnings"])
+
+    def test_duplicate_warning_in_cli(self):
+        import json
+        from unittest.mock import patch
+        for args in (["-q"], ["--json"]):
+            out, err = io.StringIO(), io.StringIO()
+            with patch("sys.stdin", io.StringIO('{"a":1,"a":2}')), redirect_stdout(out), redirect_stderr(err):
+                self.assertEqual(jr.main(args), 0)
+            result = json.loads(out.getvalue())
+            if "--json" in args:
+                self.assertIn('"a"', result["warnings"][0])
+            else:
+                self.assertEqual(result, {"a": 2})
+                self.assertIn('"a"', err.getvalue())
+
     def test_already_valid(self):
         r = jr.repair_one('{"a": 1}')
         self.assertTrue(r["wasValid"])
