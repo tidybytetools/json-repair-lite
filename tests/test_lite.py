@@ -51,6 +51,40 @@ class T(unittest.TestCase):
         self.assertTrue(r["wasValid"])
         self.assertEqual(r["value"], {"a": 1})
 
+    def test_duplicate_keys_warn_and_keep_last_value(self):
+        import json
+
+        bundle = jr.repair_text('{"a": 1, "a": 2}')
+        self.assertEqual(bundle["documents"][0]["value"], {"a": 2})
+        self.assertTrue(any('"a"' in w and "duplicate" in w.lower() for w in bundle["warnings"]))
+
+        # Nested objects and objects inside arrays
+        nested = jr.repair_text('{"outer": {"x": 1, "x": 2}, "arr": [{"y": 3, "y": 4}]}')
+        self.assertEqual(nested["documents"][0]["value"], {"outer": {"x": 2}, "arr": [{"y": 4}]})
+        self.assertTrue(any('"x"' in w for w in nested["warnings"]))
+        self.assertTrue(any('"y"' in w for w in nested["warnings"]))
+
+        # Same key in different objects is not a duplicate
+        separate = jr.repair_text('[{"a": 1}, {"a": 2}]')
+        self.assertEqual(separate["warnings"], [])
+
+        # Key text inside a string value is not a duplicate
+        in_string = jr.repair_text('{"a": "\\"a\\": 1"}')
+        self.assertEqual(in_string["warnings"], [])
+
+        # CLI normal mode: warning on stderr, clean JSON on stdout, exit 0
+        code, out, err = self.run_main(["-q"], '{"a": 1, "a": 2}')
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out), {"a": 2})
+        self.assertIn('"a"', err)
+
+        # CLI --json mode: warning inside warnings list, exit 0
+        code, out, err = self.run_main(["--json"], '{"a": 1, "a": 2}')
+        self.assertEqual(code, 0)
+        env = json.loads(out)
+        self.assertEqual(env["documents"][0]["value"], {"a": 2})
+        self.assertTrue(any('"a"' in w for w in env["warnings"]))
+
     def run_main(self, argv, stdin=""):
         out, err = io.StringIO(), io.StringIO()
         old = sys.stdin

@@ -22,11 +22,28 @@ PRO_LINE = f"Need it at scale or from an AI agent? Use the Apify version: {APIFY
 MCP_HELP = 'The MCP server needs the optional "mcp" package. Install it with:  pip install "json-repair-lite[mcp]"'
 
 
-def _loads_ok(text: str):
+def _loads_with_warnings(text: str):
+    warnings: list[str] = []
+
+    def hook(pairs):
+        obj = {}
+        warned = set()
+        for k, v in pairs:
+            if k in obj and k not in warned:
+                warnings.append(f'duplicate key "{k}" in an object; the last value was kept')
+                warned.add(k)
+            obj[k] = v
+        return obj
+
     try:
-        return True, json.loads(text)
+        return True, json.loads(text, object_pairs_hook=hook), warnings
     except Exception:
-        return False, None
+        return False, None, []
+
+
+def _loads_ok(text: str):
+    ok, value, _ = _loads_with_warnings(text)
+    return ok, value
 
 
 def _clean(text: str) -> str:
@@ -121,11 +138,11 @@ def _fast_trailing_commas(raw: str):
     """Most broken JSON from big exports only has commas in front of a closing bracket. Take
     those out (never inside a string) and let the normal parser read it."""
     if "," not in raw:
-        return False, None
+        return False, None, []
     fixed = _TRAILING_COMMA.sub(r"\1\2", raw)
     if fixed == raw:
-        return False, None
-    return _loads_ok(fixed)
+        return False, None, []
+    return _loads_with_warnings(fixed)
 
 
 def _record(value, repaired: bool, truncated: bool = False) -> dict:
@@ -144,12 +161,18 @@ def repair_one(text: str, _scan_hint: _Scan | None = None) -> dict:
     raw = _clean(text)
     if not raw:
         raise ValueError("The JSON text is empty.")
-    ok, value = _loads_ok(raw)
+    ok, value, dup_warnings = _loads_with_warnings(raw)
     if ok:
-        return _record(value, False)
-    ok, value = _fast_trailing_commas(raw)
+        rec = _record(value, False)
+        if dup_warnings:
+            rec["warnings"] = dup_warnings
+        return rec
+    ok, value, dup_warnings = _fast_trailing_commas(raw)
     if ok:
-        return _record(value, True)
+        rec = _record(value, True)
+        if dup_warnings:
+            rec["warnings"] = dup_warnings
+        return rec
     sc = _scan_hint if _scan_hint is not None else _scan(raw)
     warnings = []
     if len(sc.pieces) > 1:
@@ -221,10 +244,13 @@ def repair_text(text: str, json_lines: bool = False) -> dict:
     if json_lines:
         docs, _, fmt = _plan(raw, True)
     else:
-        ok, value = _loads_ok(raw)
+        ok, value, dup_warnings = _loads_with_warnings(raw)
         if ok:
-            return {"count": 1, "failed": 0, "format": "json", "warnings": [],
-                    "documents": [dict(_record(value, False), ok=True, index=1)]}
+            doc = dict(_record(value, False), ok=True, index=1)
+            if dup_warnings:
+                doc["warnings"] = dup_warnings
+            return {"count": 1, "failed": 0, "format": "json", "warnings": list(dup_warnings),
+                    "documents": [doc]}
         docs, scans, fmt = _plan(raw, False)
     if not docs:
         raise ValueError("The JSON text is empty.")
