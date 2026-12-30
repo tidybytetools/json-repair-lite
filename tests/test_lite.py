@@ -51,6 +51,40 @@ class T(unittest.TestCase):
         self.assertTrue(r["wasValid"])
         self.assertEqual(r["value"], {"a": 1})
 
+    def test_nan_and_infinity_repaired_to_null(self):
+        import json
+
+        for raw, expected in (
+            ('{"a": NaN, "b": 1}', {"a": None, "b": 1}),
+            ('{"a": Infinity}', {"a": None}),
+            ('{"a": -Infinity, "b": [NaN, Infinity]}', {"a": None, "b": [None, None]}),
+            ("{a: NaN, b: -Infinity,}", {"a": None, "b": None}),
+        ):
+            r = jr.repair_one(raw)
+            self.assertFalse(r["wasValid"], raw)
+            self.assertTrue(r["repaired"], raw)
+            self.assertEqual(r["value"], expected, raw)
+            strict = json.loads(
+                r["text"],
+                parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)),
+            )
+            self.assertEqual(strict, expected)
+
+        code, out, _ = self.run_main(["--json"], '{"a": NaN, "b": 1}')
+        self.assertEqual(code, 0)
+        envelope = json.loads(
+            out, parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c))
+        )
+        self.assertFalse(envelope["documents"][0]["wasValid"])
+        self.assertTrue(envelope["documents"][0]["repaired"])
+        self.assertEqual(envelope["documents"][0]["value"], {"a": None, "b": 1})
+
+    def test_nan_string_stays_valid_and_unchanged(self):
+        r = jr.repair_one('{"a": "NaN", "b": "Infinity"}')
+        self.assertTrue(r["wasValid"])
+        self.assertFalse(r["repaired"])
+        self.assertEqual(r["value"], {"a": "NaN", "b": "Infinity"})
+
     def run_main(self, argv, stdin=""):
         out, err = io.StringIO(), io.StringIO()
         old = sys.stdin

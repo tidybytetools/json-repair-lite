@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 
@@ -22,11 +23,35 @@ PRO_LINE = f"Need it at scale or from an AI agent? Use the Apify version: {APIFY
 MCP_HELP = 'The MCP server needs the optional "mcp" package. Install it with:  pip install "json-repair-lite[mcp]"'
 
 
+def _reject_constant(value: str):
+    raise ValueError(f"Invalid JSON constant: {value}")
+
+
 def _loads_ok(text: str):
     try:
-        return True, json.loads(text)
+        return True, json.loads(text, parse_constant=_reject_constant)
     except Exception:
         return False, None
+
+
+_NONFINITE = re.compile(
+    r"""(\"[^\"\\]*(?:\\[\s\S][^\"\\]*)*\"|'[^'\\]*(?:\\[\s\S][^'\\]*)*'|/\*[\s\S]*?(?:\*/|\Z)|//[^\n]*|\#[^\n]*)"""
+    r"""|(?<![A-Za-z0-9_$])(?:[+-]?Infinity|NaN)(?![A-Za-z0-9_$])"""
+)
+
+
+def _replace_nonfinite(raw: str) -> str:
+    return _NONFINITE.sub(lambda m: m.group(1) if m.group(1) is not None else "null", raw)
+
+
+def _sanitize_nonfinite(value):
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, list):
+        return [_sanitize_nonfinite(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _sanitize_nonfinite(v) for k, v in value.items()}
+    return value
 
 
 def _clean(text: str) -> str:
@@ -129,11 +154,12 @@ def _fast_trailing_commas(raw: str):
 
 
 def _record(value, repaired: bool, truncated: bool = False) -> dict:
+    value = _sanitize_nonfinite(value)
     return {
         "wasValid": not repaired,
         "repaired": repaired,
         "value": value,
-        "text": json.dumps(value, ensure_ascii=False),
+        "text": json.dumps(value, ensure_ascii=False, allow_nan=False),
         "truncated": truncated,
     }
 
@@ -147,13 +173,18 @@ def repair_one(text: str, _scan_hint: _Scan | None = None) -> dict:
     ok, value = _loads_ok(raw)
     if ok:
         return _record(value, False)
-    ok, value = _fast_trailing_commas(raw)
+    normalized = _replace_nonfinite(raw)
+    if normalized != raw:
+        ok, value = _loads_ok(normalized)
+        if ok:
+            return _record(value, True)
+    ok, value = _fast_trailing_commas(normalized)
     if ok:
         return _record(value, True)
-    sc = _scan_hint if _scan_hint is not None else _scan(raw)
+    sc = _scan_hint if (_scan_hint is not None and normalized == raw) else _scan(normalized)
     warnings = []
     if len(sc.pieces) > 1:
-        if _clean_gaps(raw, sc.pieces):
+        if _clean_gaps(normalized, sc.pieces):
             raise ValueError(
                 f"This text holds {len(sc.pieces)} separate JSON values (for example JSON Lines). "
                 "Use repair_text() to get all of them."
@@ -162,7 +193,7 @@ def repair_one(text: str, _scan_hint: _Scan | None = None) -> dict:
             f"The text holds {len(sc.pieces)} separate JSON values with other text between them; "
             "only one is returned. Put each value on its own line and use JSON Lines mode to get all of them."
         )
-    patched, truncated = _patch_tail(raw, sc)
+    patched, truncated = _patch_tail(normalized, sc)
     try:
         value = repair_json(patched, return_objects=True, skip_json_loads=True)
     except Exception as e:
@@ -293,7 +324,7 @@ def main(argv=None):
         failed = bundle["failed"]
         if a.json:
             out = {"ok": failed == 0, **bundle}
-            print(json.dumps(out, indent=a.indent, ensure_ascii=False))
+            print(json.dumps(out, indent=a.indent, ensure_ascii=False, allow_nan=False))
         else:
             for w in bundle.get("warnings", []):
                 print(f"warning: {w}", file=sys.stderr)
@@ -301,7 +332,7 @@ def main(argv=None):
                 rec = bundle["documents"][0]
                 if not rec.get("ok"):
                     raise ValueError(rec["error"])
-                print(json.dumps(rec["value"], indent=a.indent, ensure_ascii=False))
+                print(json.dumps(rec["value"], indent=a.indent, ensure_ascii=False, allow_nan=False))
                 if rec.get("truncated"):
                     print("note: the input looked cut off, so the end of the JSON was completed.", file=sys.stderr)
             else:
